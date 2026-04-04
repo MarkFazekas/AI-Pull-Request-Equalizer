@@ -1,0 +1,81 @@
+name: "AI-Pull-Request-Equalizer"
+author: "Márk Fazekas"
+description: "It carries out the redistribution of AI pull requests from where there are too many to where a shortage of them is felt."
+
+branding:
+  icon: "shield"
+  color: "red"
+
+inputs:
+  gh_token:
+    description: |
+      A GITHUB_TOKEN with `issues: read` and `pull-requests: write` permission.
+    required: true
+  bypass_permission_level:
+    description: |
+      The GitHub collaborator permission level at which the check will be skipped.
+      Can be one of: pull, triage, push, maintain, admin.
+    default: "admin"
+  pr_close_message:
+    description: |
+      The message used to close the Pull Request. 
+      If the user does not have any associated Issues and does not have bypass permissions, 
+      the Pull Request will be closed with this message.
+    default: |
+      # Thank you for the Pull Request!  
+      We greatly appreciate your valuable contribution to the Open Source Community!  
+      If you opened the Pull Request with an AI tool, we would like to inform you that your valuable contribution
+      is welcome in other [AI Inclusive Repositories](https://github.com/MarkFazekas/AI-Pull-Request-Equalizer/issues/1).  
+        
+      If this code is handcrafted 🪄 and you would like to submit it, then please open a new Issue and, after it has
+      been assigned to you, submit your Pull Request again.  
+      We apologize for the inconvenience caused.  
+      We hope you understand.
+
+runs:
+  using: "composite"
+
+  steps:
+    - name: Close PR if author has no assigned issues
+      shell: bash
+      env:
+        REPO: ${{ github.repository }}
+        ACTOR: ${{ github.actor }}
+        PR_NUMBER: ${{ github.event.pull_request.number }}
+        GH_TOKEN: ${{ inputs.gh_token }}
+        PERMISSION_LEVEL: ${{ inputs.bypass_permission_level }}
+        PULL_REQUEST_CLOSE_MESSAGE: ${{ inputs.pr_close_message }}
+      run: |
+        set -euo pipefail
+        
+        result=$(gh api --cache 1h \
+          "/repos/$REPO/collaborators?permission=$PERMISSION_LEVEL&per_page=100" \
+          --jq ".[] | select(.login == \"$ACTOR\")")
+        
+        if [[ -n "$result" ]]; then
+          echo "$PERMISSION_LEVEL collaborator found, we do not need any further check!"
+          echo "$PERMISSION_LEVEL collaborator found, we do not need any further check!" >> $GITHUB_STEP_SUMMARY
+          exit 0
+        else
+          echo "You are not $PERMISSION_LEVEL collaborator, we do need to check you!"
+          echo "You are not $PERMISSION_LEVEL collaborator, we do need to check you!" >> $GITHUB_STEP_SUMMARY
+        fi
+        
+        count=$(gh issue list \
+          --repo "$REPO" \
+          --assignee "$ACTOR" \
+          --state open \
+          --limit 1 \
+          --json id \
+          --jq 'length')
+        
+        if [[ "$count" -eq 0 ]]; then
+          echo "$ACTOR has no open issues -> Closing this pull request."
+          echo "$ACTOR has no open issues -> Closing this pull request." >> $GITHUB_STEP_SUMMARY
+          gh pr close "$PR_NUMBER" \
+            --repo "$REPO" \
+            --comment "$PULL_REQUEST_CLOSE_MESSAGE"
+        else
+          echo "$ACTOR has at least one open issue."
+          echo "$ACTOR has at least one open issue." >> $GITHUB_STEP_SUMMARY
+        fi
