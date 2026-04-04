@@ -1,4 +1,4 @@
-name: "AI-Pull-Request-Equalizer"
+name: "AI Pull Request Equalizer"
 author: "Márk Fazekas"
 description: "It carries out the redistribution of AI pull requests from where there are too many to where a shortage of them is felt."
 
