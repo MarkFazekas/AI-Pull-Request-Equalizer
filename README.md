@@ -55,6 +55,53 @@ If you would like to manage the supply chain risk delivered by morally unaccepta
 you can also pin the version to a commit SHA.  
 (I mean, in the case of all your packages.)
 
+```yaml
+      - name: Checking the openability of the pull request
+        uses: MarkFazekas/AI-Pull-Request-Equalizer@874b9000d675e8fbc7a86aff27851571f167e172
+```
+
+<details>
+
+<summary>
+
+#### Full [example](https://github.com/MarkFazekas/TestRepo/blob/f195e40a9126685d19870c65c1fa5a31fc4e62f5/.github/workflows/pr_opening_permission_check.yml)
+
+</summary>
+
+```yaml
+name: PR Opening Permission Check
+
+on:
+  # The check should run if a pull request is opened or re-opened from a forked repository
+  pull_request_target:
+    types: [opened, reopened]
+
+jobs: 
+  check_pull_request:
+    runs-on: ubuntu-latest
+    permissions:
+      # We need to list the issues so that we can check whether any are assigned to a user.
+      issues: read
+      # We need this to close the Pull Request (if needed). 
+      pull-requests: write
+    steps:
+      - name: Checking the openability of the pull request
+        uses: MarkFazekas/AI-Pull-Request-Equalizer@874b9000d675e8fbc7a86aff27851571f167e172
+        with:
+          gh_token: ${{ secrets.GITHUB_TOKEN }}
+          # Can be one of: pull, triage, push, maintain, admin.
+          bypass_permission_level: admin
+```
+
+</details>
+
+You can (and should) check the `action.yml` at [`874b9000d675e8fbc7a86aff27851571f167e172`](https://github.com/MarkFazekas/AI-Pull-Request-Equalizer/blob/874b9000d675e8fbc7a86aff27851571f167e172/action.yml)
+
+(Fun fact:
+GitHub has a feature called “Enable release immutability” that can be enabled,
+which “Disallow assets and tags from being modified once a release is published.”
+But it can also be turned off after you have enabled it. 🙃)
+
 ### Inputs
 
 | Name                      | Required | Default          | Description                                                                                                                            |
