@@ -95,12 +95,15 @@ jobs:
 
 </details>
 
-You can (and should) check the `action.yml` at [`874b9000d675e8fbc7a86aff27851571f167e172`](https://github.com/MarkFazekas/AI-Pull-Request-Equalizer/blob/874b9000d675e8fbc7a86aff27851571f167e172/action.yml)
+You can (and should) check the `action.yml` at 
+[`874b9000d675e8fbc7a86aff27851571f167e172`](https://github.com/MarkFazekas/AI-Pull-Request-Equalizer/blob/874b9000d675e8fbc7a86aff27851571f167e172/action.yml)
 
 (Fun fact:
 GitHub has a feature called “Enable release immutability” that can be enabled,
 which “Disallow assets and tags from being modified once a release is published.”
-But it can also be turned off after you have enabled it. 🙃)
+But it can also be 
+[turned off](https://github.com/MarkFazekas/AI-Pull-Request-Equalizer/commit/5fecc44b5a647b2893425f0fb83751783a3497ba#commitcomment-181520386) 
+after you have enabled it. 🙃)
 
 ### Inputs
 
